@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "sabotage": {
+      // Clients can read sabotage events for their own guild
+      "$guildId": {
+        ".read": "auth != null && auth.token.guildId == $guildId",
+        ".write": false
+      }
+    }
+  }
+}

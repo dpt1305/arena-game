@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      // Client read-only. All writes must go through server API (Nitro)
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}
