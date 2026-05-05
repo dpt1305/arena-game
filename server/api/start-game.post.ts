@@ -1,6 +1,6 @@
 import { defineEventHandler, readBody, createError } from 'h3';
 import crypto from 'crypto';
-import { SECRET_KEY_FRONTEND } from '../utils/security';
+import { SECRET_KEY_BACKEND } from '../utils/security';
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -11,8 +11,8 @@ export default defineEventHandler(async (event) => {
   }
 
   const startTime = Date.now();
-  // Instead of stateful DB, sign the start time and return it.
-  const payload = `${userId}${gameId}${startTime}${SECRET_KEY_FRONTEND}`;
+  // Sign start time using the BACKEND secret so clients cannot forge it
+  const payload = `${userId}${gameId}${startTime}${SECRET_KEY_BACKEND}`;
   const startHash = crypto.createHash('sha256').update(payload).digest('hex');
 
   try {

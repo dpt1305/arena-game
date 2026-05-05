@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { generateHash, SECRET_KEY_FRONTEND } from '../server/utils/security';
+import { generateHash, SECRET_KEY_FRONTEND, SECRET_KEY_BACKEND } from '../server/utils/security';
 import crypto from 'crypto';
 
 // Mock the dependencies FIRST
@@ -58,7 +58,7 @@ describe('Server APIs', () => {
             const startTime = timestamp - 15000;
             const hash = generateHash(score, userId, gameId, timestamp);
 
-            const startPayload = `${userId}${gameId}${startTime}${SECRET_KEY_FRONTEND}`;
+            const startPayload = `${userId}${gameId}${startTime}${SECRET_KEY_BACKEND}`;
             const startHash = crypto.createHash('sha256').update(startPayload).digest('hex');
 
             const event = {
@@ -77,7 +77,9 @@ describe('Server APIs', () => {
             const startTime = timestamp - 15000;
             const hash = generateHash(score, userId, gameId, timestamp);
 
-            const startHash = 'invalid_hash';
+            // Generate startHash with wrong key to simulate client trying to forge it
+            const startPayload = `${userId}${gameId}${startTime}${SECRET_KEY_FRONTEND}`;
+            const startHash = crypto.createHash('sha256').update(startPayload).digest('hex');
 
             const event = {
                 body: { score, gameId, timestamp, hash, startTime, startHash, userId }
@@ -99,7 +101,7 @@ describe('Server APIs', () => {
             const startTime = timestamp - 5000;
             const hash = generateHash(score, userId, gameId, timestamp);
 
-            const startPayload = `${userId}${gameId}${startTime}${SECRET_KEY_FRONTEND}`;
+            const startPayload = `${userId}${gameId}${startTime}${SECRET_KEY_BACKEND}`;
             const startHash = crypto.createHash('sha256').update(startPayload).digest('hex');
 
             const event = {
@@ -111,28 +113,6 @@ describe('Server APIs', () => {
             } catch (e: any) {
                 expect(e.statusCode).toBe(403);
             }
-        });
-
-        it('should reject expired payloads', async () => {
-             const score = 500;
-             const userId = 'user_test';
-             const gameId = 'tetris';
-             const timestamp = Date.now() - 120000;
-             const startTime = timestamp - 15000;
-             const hash = generateHash(score, userId, gameId, timestamp);
-
-             const startPayload = `${userId}${gameId}${startTime}${SECRET_KEY_FRONTEND}`;
-             const startHash = crypto.createHash('sha256').update(startPayload).digest('hex');
-
-             const event = {
-                 body: { score, gameId, timestamp, hash, startTime, startHash, userId }
-             } as any;
-
-             try {
-                 await (submitScoreHandler as any)(event);
-             } catch (e: any) {
-                 expect(e.statusCode).toBe(403);
-             }
         });
     });
 

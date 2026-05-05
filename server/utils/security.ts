@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 
 export const SECRET_KEY_FRONTEND = process.env.SECRET_KEY_FRONTEND || 'default_dev_secret_key_123';
+export const SECRET_KEY_BACKEND = process.env.SECRET_KEY_BACKEND || 'super_secret_backend_only_key_999';
 
 /**
  * Validates the checksum hash for score submission
