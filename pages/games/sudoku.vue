@@ -30,6 +30,7 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useRuntimeConfig } from '#app';
 import BaseGameComponent from '../../components/games/BaseGameComponent.vue';
 
 const gameBase = ref(null);
@@ -37,9 +38,8 @@ const hasStarted = ref(false);
 const serverStartTime = ref(null);
 const serverStartHash = ref(null);
 
-// In a real app this comes from useUser()/pinia
 const MOCK_USER_ID = 'user_123';
-const SECRET_KEY_FRONTEND = 'default_dev_secret_key_123';
+const config = useRuntimeConfig();
 
 const startMockGame = async () => {
     hasStarted.value = true;
@@ -60,10 +60,8 @@ const startMockGame = async () => {
 const handleScoreSubmit = async (finalScore) => {
     if (!serverStartTime.value) return;
 
-    // We must generate hash client-side: SHA-256(score + userId + gameId + timestamp + SECRET_KEY_FRONTEND)
-    // For browser environment, we use Web Crypto API
     const timestamp = Date.now();
-    const payload = `${finalScore}${MOCK_USER_ID}sudoku${timestamp}${SECRET_KEY_FRONTEND}`;
+    const payload = `${finalScore}${MOCK_USER_ID}sudoku${timestamp}${config.public.secretKeyFrontend}`;
 
     try {
         const encoder = new TextEncoder();
